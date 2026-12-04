@@ -1,4 +1,4 @@
-# Plataforma de Análise Hidroclimática · caso UHE Três Marias
+# HidroClima · Plataforma de Análise Hidroclimática
 
 Ferramenta interativa destinada a pesquisadores, profissionais e estudantes com conhecimentos prévios em recursos hídricos. Três Marias é o caso de aplicação, não uma restrição da arquitetura. Consulte disponibilidade hídrica mensal, associações chuva–vazão, previsões retrospectivas e registros de operação. O exemplo integra dados ANA, ONS e acervo climático para localizar episódios de baixa liberação e recuperar os registros usados na análise.
 
@@ -14,6 +14,10 @@ A consulta livre não transfere automaticamente os índices climáticos, os mode
 - **Revisão pós-banca — a partir de 04/12/2026:** branch `main`, destinada à evolução da plataforma como ferramenta técnico-científica independente do roteiro de defesa. A publicação e os testes de execução devem ser conferidos no Streamlit.
 
 Para reproduzir a versão histórica, utilize o código e as instruções disponíveis no respectivo commit, sem substituir os arquivos da versão atual.
+
+## Interface de consulta técnica
+
+A revisão pós-banca prioriza módulos independentes de análise, inventário espacial, indicadores calculados, filtros, metadados e exportação. Os materiais ilustrativos e as justificativas acadêmicas ficam disponíveis em **Sobre o projeto**, sem interferir no fluxo principal. Três Marias permanece a aplicação de referência e a consulta livre permite configurar outras localidades por meio das estações ANA.
 
 ## Começar
 

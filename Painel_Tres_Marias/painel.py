@@ -15,7 +15,7 @@ import operacao_ons as ons
 from defluencia_diurna import THRESHOLD, analyze, hourly_intervals
 from hidroclima import DATA, FLOW, ISSUE, LABELS, ROOT, SAR, unit
 from analise_defesa import CLIMATE, associations, climate_series, low_runs
-from mapas import climate_map, local_map, network_map
+from mapas import climate_map, local_map, network_map, regional_map
 from visualizacoes import climate_history, climate_references, context_figures, historical_figures, october_projection_verification
 from preparar_dados import preparar_dados
 from evidencia_jusante import STATION, compare, load_station_csv
@@ -84,10 +84,22 @@ def configure_page(title):
     .pill{background:#f2f3fb;color:#0d1d96;border-color:#d5d9f3}
     [data-testid=stDataFrame]{border:1px solid #eee;border-radius:6px}
     @media(max-width:850px){.block-container{padding:1rem!important}.hero{padding:16px}.timeline{grid-template-columns:1fr}}
+    /* Interface de consulta técnica: densidade, contraste e navegação */
+    .block-container{max-width:1440px!important;padding:1.25rem 2rem 3rem!important}
+    .hero{border-radius:12px!important;padding:16px 22px;min-height:72px}
+    .hero h1{font-size:1.55rem!important;font-weight:650!important}
+    .hero p{font-size:.82rem}
+    .stPlotlyChart,div[data-testid=stMetric],[data-testid=stVerticalBlockBorderWrapper]{border-radius:10px!important}
+    [data-testid=stSidebar] .stRadio label{padding:7px 9px;font-size:.87rem}
+    [data-testid=stSidebar] .stRadio label p{line-height:1.35}
+    .stButton>button,.stDownloadButton>button,[data-testid=stLinkButton] a{border-radius:7px!important}
+    h1,h2,h3{font-weight:600!important}
+    .module-label{font-size:.75rem;letter-spacing:.08em;color:#586779;font-weight:600;text-transform:uppercase}
+    @media(max-width:850px){.block-container{padding:1rem!important}.hero{padding:12px!important}.hero h1{font-size:1.15rem!important}}
     </style>""",unsafe_allow_html=True)
     logo = b64encode((ROOT / 'assets' / 'logo_uff.png').read_bytes()).decode('ascii')
     st.markdown(f'<div class="hero"><img src="data:image/png;base64,{logo}" width="72" alt="Universidade Federal Fluminense">'
-                '<div><h1>Plataforma de Análise Hidroclimática</h1><p>Integração de dados · exploração visual · recursos hídricos</p></div></div>',
+                '<div><h1>HidroClima</h1><p>Plataforma de análise hidroclimática e operacional · UFF</p></div></div>',
                 unsafe_allow_html=True)
 
 
@@ -329,81 +341,65 @@ def bundled_ons(kind):
 
 
 def cover():
-    st.title('Visão geral')
-    st.write('Ambiente integrado para consulta, exploração visual e análise de dados hidroclimáticos e operacionais. '
-             'Destinado a pesquisadores, profissionais de recursos hídricos e estudantes com conhecimentos prévios na área.')
+    st.title('Ambiente de análise')
+    st.caption('Bases de referência: ANA/HidroWeb, SAR, ONS e acervo climático. Consulta livre de estações ANA.')
     left, right = st.columns(2, gap='medium')
     with left:
         with st.container(border=True):
-            st.markdown('### Caso de aplicação · UHE Três Marias')
-            st.write('Alto São Francisco, Minas Gerais. Explore séries históricas, indicadores climáticos, previsões experimentais e registros operacionais em escalas mensal, diária e horária.')
-            st.button('Explorar Três Marias', type='primary', on_click=select_page, args=(PAGES[2],), width='stretch')
-            st.button('Consultar área e estações', on_click=select_page, args=(PAGES[1],), width='stretch')
+            st.markdown('<span class="module-label">Base estruturada</span>', unsafe_allow_html=True)
+            st.subheader('UHE Três Marias')
+            st.caption('Alto São Francisco · MG · séries históricas e operacionais arquivadas')
+            st.write('Disponibilidade hídrica, associações climáticas, previsões retrospectivas e defluência diária/horária.')
+            st.button('Acessar análises de Três Marias', type='primary', on_click=select_page, args=(PAGES[2],), width='stretch')
+            st.button('Inventário da área de estudo', on_click=select_page, args=(PAGES[1],), width='stretch')
     with right:
         with st.container(border=True):
-            st.markdown('### Consulta livre · estações ANA')
-            st.write('Configure outra localidade, reúna séries de chuva e vazão e investigue associações mensais com defasagem.')
-            st.button('Configurar minha área de estudo', type='primary', on_click=select_page, args=(PAGES[7],), width='stretch')
-            st.caption('Previsões, índices climáticos e diagnósticos operacionais de Três Marias não são transferidos automaticamente.')
-    st.markdown('### Acesso direto às análises')
+            st.markdown('<span class="module-label">Área configurável</span>', unsafe_allow_html=True)
+            st.subheader('Consulta livre')
+            st.caption('ANA/HidroWeb · chuva e vazão · seleção de estações')
+            st.write('Pesquisa de estações, consulta de séries diárias, agregação mensal e correlação com defasagem.')
+            st.button('Configurar área de estudo', type='primary', on_click=select_page, args=(PAGES[7],), width='stretch')
+            st.caption('Módulos operacionais e climáticos específicos não são transferidos automaticamente.')
+    st.markdown('### Módulos de consulta')
     modules = (
-        (PAGES[2], 'Permanência, sazonalidade, cobertura e relações entre clima, chuva e vazão.'),
-        (PAGES[3], 'Comparação retrospectiva de métodos e horizontes de previsão.'),
-        (PAGES[4], 'Afluência, defluência, volume útil, turbinamento, vertimento e geração.'),
-        (PAGES[5], 'Diagnóstico das diferenças entre registros diários e horários.'),
-        (PAGES[6], 'Fontes, inventário de estações, cobertura e arquivos.'),
-        (PAGES[8], 'Autoria, motivação, metodologia, código e documentação.'),
+        (PAGES[2], 'Séries, permanência, sazonalidade e associações hidroclimáticas.'),
+        (PAGES[3], 'Backtest, horizontes de previsão e indicadores de erro.'),
+        (PAGES[4], 'Balanço operacional, volume útil e registros de geração.'),
+        (PAGES[5], 'Defluência diária e horária, patamares e episódios sinalizados.'),
+        (PAGES[6], 'Inventário, metadados, fontes e exportação.'),
+        (PAGES[8], 'Autoria, escopo, metodologia e código-fonte.'),
     )
-    for label, summary in modules:
-        a, b = st.columns([1, 1.8], vertical_alignment='center')
-        a.button(label, key='home_' + label, on_click=select_page, args=(label,), width='stretch')
-        b.write(summary)
-    st.caption('A ferramenta oferece apoio informacional à análise; não substitui avaliação técnica, regulatória ou ambiental.')
+    for start in range(0, len(modules), 3):
+        columns = st.columns(3, gap='medium')
+        for col, (label, summary) in zip(columns, modules[start:start+3]):
+            with col:
+                with st.container(border=True):
+                    st.markdown('**' + label + '**')
+                    st.caption(summary)
+                    st.button('Acessar', key='home_' + label, on_click=select_page, args=(label,), width='stretch')
+    st.caption('Dados e análises de referência, não monitoramento operacional contínuo nem avaliação automatizada de conformidade.')
+
 
 def context():
     st.header('Área de estudo · UHE Três Marias')
-    st.markdown(
-        '<div class="sectionintro">Localização, contexto hidrológico e operacional do caso de aplicação: '
-        'como o reservatório regula e libera água e por que a escala temporal importa na discussão sobre vazão mínima.</div>',
-        unsafe_allow_html=True,
-    )
-
-    st.markdown('### Da implantação da usina ao problema analisado')
-    st.markdown(
-        """
-        <div class="timeline">
-          <div class="tl-item"><span class="tl-year">1962</span><b>Entrada em operação</b><small>Três Marias passa a exercer funções de geração, regularização e controle de cheias no Alto São Francisco.</small></div>
-          <div class="tl-item"><span class="tl-year">2017</span><b>Regra operativa da ANA</b><small>A Resolução ANA nº 2.081/2017 consolida condições de operação e identifica a estação 41020002 como referência de controle a jusante.</small></div>
-          <div class="tl-item"><span class="tl-year">2025</span><b>Condição hidrológica e previsão</b><small>Documentos do ONS permitem confrontar previsões divulgadas com registros posteriores e contextualizar a operação do reservatório.</small></div>
-          <div class="tl-item"><span class="tl-year">2026</span><b>Discussão sobre 300 m³/s</b><small>O MPF divulga pedido de 300 m³/s constantes entre 6 h e 18 h, adotado como cenário analítico de comparação horária.</small></div>
-          <div class="tl-item"><span class="tl-year">Análise</span><b>Questão operacional</b><small>Uma média diária pode ocultar horas de menor liberação? O painel integra escalas e fontes para localizar e conferir esses episódios.</small></div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    st.markdown('### O problema em uma frase')
-    st.info(
-        'Três Marias precisa ser interpretada em múltiplas escalas: a disponibilidade hídrica é caracterizada no histórico mensal; '
-        'a operação é acompanhada diariamente; e a liberação pode variar dentro do próprio dia. O painel conecta essas leituras '
-        'sem tratar vazão natural, afluência, defluência e vazão medida a jusante como se fossem a mesma variável.'
-    )
-
-    context_figures(figure)
-
-    st.markdown('### Dimensões da análise')
-    c1, c2, c3 = st.columns(3)
-    c1.markdown('<div class="focuscard"><b>Disponibilidade</b><br><span>Quanto de água o sistema recebe e como o histórico se distribui ao longo dos meses.</span></div>', unsafe_allow_html=True)
-    c2.markdown('<div class="focuscard"><b>Operação</b><br><span>Como afluência, armazenamento, turbinamento, vertimento e defluência evoluem no tempo.</span></div>', unsafe_allow_html=True)
-    c3.markdown('<div class="focuscard"><b>Escala temporal</b><br><span>Como médias mensais ou diárias podem suavizar variações importantes em janelas menores.</span></div>', unsafe_allow_html=True)
-
-    st.markdown('### Escopo e limites da análise')
-    st.write(
-        'A plataforma não define uma nova vazão mínima operativa. Ela organiza evidências para que o usuário possa partir do histórico, '
-        'identificar períodos de menor disponibilidade, acompanhar a operação e, quando necessário, descer da média diária para os registros '
-        'horários. A avaliação de conformidade requer dados e critérios específicos do ponto de controle.'
-    )
-    st.markdown(f'[Comunicado do MPF]({MPF_ACAO}) · [Resolução ANA nº 2.081/2017]({ANA_REGRA})')
+    st.caption('Região Hidrográfica do São Francisco · Minas Gerais · caso de aplicação')
+    frame, _ = load_history()
+    records = describe(frame, {**FLOW_POSTS, **RAIN_POSTS})
+    left, right = st.columns([1.1, 1], gap='medium')
+    with left:
+        regional = regional_map()
+        regional.update_layout(title='Localização na Região Hidrográfica do São Francisco', height=410)
+        figure(regional, 'area_regional', 'ANA/SNIRH · localização de referência, sem análise de distância.')
+    with right:
+        st.subheader('Estações selecionadas')
+        table(records.assign(Início=records.Início.map(month), Fim=records.Fim.map(month)))
+        st.caption('Seleção por posição, variável, cobertura e sobreposição temporal.')
+        export(records, 'Baixar inventário da seleção', 'estacoes_selecionadas.csv')
+        st.button('Consultar séries históricas', on_click=select_page, args=(PAGES[2],), width='stretch')
+    st.markdown('### Referências operacionais')
+    st.markdown(f'[Resolução ANA nº 2.081/2017]({ANA_REGRA}) · [Comunicado do MPF]({MPF_ACAO})')
+    st.caption('Estação 41020002: referência de controle a jusante. O cenário de 300 m³/s entre 6 h e 18 h é um patamar de análise, não uma conclusão de conformidade.')
+    st.button('Abrir diagnóstico diário e horário', on_click=select_page, args=(PAGES[5],), width='stretch')
 
 
 def open_science_topic(topic):
@@ -419,19 +415,10 @@ def science(frame, sar, defense=False, forecast_only=False):
         st.header('Histórico hidroclimático · Três Marias')
         topic = st.radio('Temas do histórico', structure[:3], horizontal=True, key='history_topic')
     if topic == structure[0]:
-        st.write('As séries foram selecionadas pela posição, pela variável medida, pela cobertura e '
-                 'pela sobreposição temporal. Barramento e Porto Mesquita contextualizam a chuva histórica. '
-                 'Andrequicé permite a comparação com a vazão natural recente. Indaiá é referência de tributário '
-                 'e Três Marias Jusante é o posto de controle histórico.')
-        st.markdown(
-            '<div class="insight"><b>Escopo desta visualização:</b> o gráfico de vazões e chuva mostra as séries '
-            'selecionadas para a análise, e não todos os arquivos existentes no pacote da ANA. O inventário completo '
-            'permanece disponível na página de rastreabilidade para conferir os 45 códigos levantados e os arquivos efetivamente obtidos.</div>',
-            unsafe_allow_html=True,
-        )
+        st.caption('Estações selecionadas por posição, variável, cobertura e sobreposição temporal. O inventário de 45 códigos está em Dados e exportação.')
         records = describe(frame, {**FLOW_POSTS, **RAIN_POSTS})
         table(records.assign(Início=records.Início.map(month), Fim=records.Fim.map(month)))
-        st.caption('Cadastro de estações e séries mensais organizadas · HidroWeb/ANA, seção 5.4.2.')
+        st.caption('HidroWeb/ANA · cadastro e cobertura mensal das séries selecionadas.')
         with st.expander('Conferir séries mensais selecionadas'):
             groups = {'Vazões dos postos': list(FLOW_POSTS), 'Chuva nos postos': list(RAIN_POSTS)}
             selected = st.selectbox('Grupo', groups)
@@ -442,14 +429,11 @@ def science(frame, sar, defense=False, forecast_only=False):
         series = sar[FLOW[0]]
         limit = st.number_input('Patamar descritivo da vazão natural mensal (m³/s)', min_value=0., value=150., key='monthly_threshold')
         runs = low_runs(series, limit)
-        st.write(f'{series.lt(limit).sum()} de {series.count()} meses abaixo do patamar. '
-                 'Meses ausentes ou iguais ao patamar interrompem a sequência.')
-        st.markdown(
-            '<div class="insight"><b>Como ler este controle:</b> o patamar selecionado altera somente a classificação '
-            'dos meses e a identificação das sequências abaixo do limite. A curva de permanência e a sazonalidade são '
-            'propriedades da série observada e, por isso, não são recalculadas quando o patamar muda.</div>',
-            unsafe_allow_html=True,
-        )
+        k1, k2, k3 = st.columns(3)
+        k1.metric('Meses válidos', int(series.count()))
+        k2.metric('Meses abaixo do patamar', int(series.lt(limit).sum()))
+        k3.metric('Sequências identificadas', len(runs))
+        st.caption('Meses ausentes ou iguais ao patamar interrompem a sequência. O patamar não altera a curva de permanência nem a sazonalidade.')
         chart = go.Figure(go.Scatter(x=series.index, y=series, mode='lines', name='Vazão natural', connectgaps=False))
         low = series[series.lt(limit)]
         chart.add_scatter(x=low.index, y=low, mode='markers', name='Abaixo do patamar',
@@ -463,7 +447,7 @@ def science(frame, sar, defense=False, forecast_only=False):
             table(runs.assign(Início=runs.Início.map(month), Fim=runs.Fim.map(month)).round(2))
         else:
             st.info('Nenhuma sequência abaixo desse patamar.')
-        with st.expander('Explorar a curva de permanência e a sazonalidade'):
+        with st.expander('Permanência e sazonalidade', expanded=True):
             curve = hydro.permanence(series)
             chart = go.Figure(go.Scatter(x=curve.excedencia, y=curve.vazao, mode='lines+markers', name='SAR'))
             for exceedance in (90, 95):
@@ -485,20 +469,18 @@ def science(frame, sar, defense=False, forecast_only=False):
             wettest_month = int(month_medians.idxmax())
             q90 = hydro.reference_quantile(curve, 90)
             q95 = hydro.reference_quantile(curve, 95)
-            st.markdown(
-                f'<div class="insight"><b>Leitura do histórico:</b> no conjunto mensal disponível, '
-                f'{MONTHS[driest_month-1]} apresenta a menor mediana sazonal e {MONTHS[wettest_month-1]} a maior. '
-                f'Na curva de permanência, Q90 = {number(q90, 2)} m³/s e Q95 = {number(q95, 2)} m³/s. '
-                'Esses valores descrevem frequência e sazonalidade da vazão natural; não constituem, por si só, '
-                'limites operativos ou ambientais.</div>',
-                unsafe_allow_html=True,
-            )
+            a, b, c, d = st.columns(4)
+            a.metric('Q90', f'{number(q90, 2)} m³/s')
+            b.metric('Q95', f'{number(q95, 2)} m³/s')
+            c.metric('Menor mediana', MONTHS[driest_month-1])
+            d.metric('Maior mediana', MONTHS[wettest_month-1])
+            st.caption('Indicadores descritivos da vazão natural mensal; não constituem limites operativos ou ambientais.')
             export(sar[[FLOW[0]]].dropna(), 'Baixar vazão natural mensal', 'sar_vazao_natural.csv', index=True)
         historical_figures(figure)
     elif topic == structure[2]:
-        st.write('ZCAS, bloqueios e ONI contextualizam as séries. Compare a chuva de Andrequicé com a vazão natural do SAR em meses sucessivos. A chuva de um único posto tem representatividade espacial limitada.')
+        st.caption('ZCAS, bloqueios atmosféricos, ONI e precipitação. A representatividade espacial da chuva de Andrequicé é limitada.')
         with st.expander('Consultar as defasagens e o contexto climático', expanded=True):
-            st.caption('Sensibilidade por retirada de um ano hidrológico (novembro a outubro), classificado pelo mês da variável-resposta. A faixa mostra variação amostral e a correlação expressa associação, seção 5.6.')
+            st.caption('Sensibilidade por retirada de um ano hidrológico (novembro a outubro), classificado pelo mês da variável-resposta. A faixa mostra variação amostral; associação não implica causalidade.')
             mode = st.radio('Séries para a correlação', ('Anomalias mensais', 'Valores originais'),
                             horizontal=True, key='correlation_mode')
             anomalies = mode == 'Anomalias mensais'
@@ -517,16 +499,14 @@ def science(frame, sar, defense=False, forecast_only=False):
             lag = st.selectbox('Defasagem dos índices (meses)', range(4))
             climate_pairs = frame[[target]].join(climate, how='outer')
             climate_result = associations(climate_pairs, CLIMATE, target, anomalies=anomalies, lags=[lag])
-            st.caption('Os recortes usam os mesmos meses válidos em cada comparação (ANA/HidroWeb, SAR e acervo climático, seções 5.6 e 6.2).')
+            st.caption('ANA/HidroWeb, SAR e acervo climático · meses válidos coincidentes por comparação.')
             table(climate_result.round(3))
             export(climate_result, 'Baixar associações climáticas', 'associacoes_climaticas.csv')
             climate_history(figure, climate)
         climate_references(figure)
     else:
         st.caption('Experimento retrospectivo desenvolvido pela autora; não constitui previsão operacional oficial. As previsões do ONS têm fonte e protocolo próprios.')
-        st.write('A climatologia apresentou o menor erro médio global em M+1 e M+2. '
-                 'Nos quatro meses abaixo de 150 m³/s, a persistência teve o menor erro em M+1.')
-        st.write('M+1 estima o primeiro mês após a origem. Em M+2, a estimativa tem dois meses de antecedência.')
+        st.caption('Auditoria retrospectiva · 21 meses-alvo por horizonte; 4 casos abaixo de 150 m³/s.')
         with st.expander('Método e limites da previsão'):
             st.write('A persistência repete a vazão na origem. A climatologia usa a média histórica do mês-alvo. '
                      'O Ridge usa vazões na origem e 1, 2, 3, 6 e 12 meses antes, além de seno e cosseno do mês-alvo. '
@@ -544,11 +524,7 @@ def science(frame, sar, defense=False, forecast_only=False):
         chart.update_traces(line={'dash': 'solid'}, selector={'name': 'Observado'})
         chart.for_each_trace(lambda trace: trace.update(line={'dash': 'dot'}) if trace.name != 'Observado' else None)
         figure(chart, 'forecast_model', 'ANA/SAR e protocolo retrospectivo compartilhado. Localize os erros nos picos e vales.')
-        st.markdown(
-            '<div class="insight"><b>Como ler:</b> as linhas pontilhadas são estimativas retrospectivas para meses que '
-            'já possuem referência observada no backtest. Picos e vales mostram onde a magnitude do erro muda entre os métodos.</div>',
-            unsafe_allow_html=True,
-        )
+        st.caption('Linhas pontilhadas: estimativas retrospectivas. Linha contínua: referência observada no backtest.')
 
         projections_file = forecasts / 'projecoes.csv'
         if projections_file.exists():
@@ -600,9 +576,7 @@ def science(frame, sar, defense=False, forecast_only=False):
 
 def operations():
     st.header('Análise operacional · Três Marias')
-    st.write('A afluência descreve o que chega ao reservatório. A defluência descreve o que é liberado. '
-             'As vazões turbinada e vertida mostram como se deu a liberação.')
-    st.caption('Geração, turbinamento e vertimento são variáveis complementares da análise da operação hídrica. O objetivo não é otimizar a produção de energia.')
+    st.caption('ONS · SFTMAR e MGTMAR · outubro de 2026. Geração como variável complementar à análise hídrica, não otimização energética.')
     daily = bundled_ons('diario')
     start, end = pd.Timestamp('2026-10-01'), pd.Timestamp('2026-10-31')
     records = ons.slice_days(daily, start, end).set_index(ons.STAMP)
@@ -627,17 +601,11 @@ def operations():
     mean_afluence = records['val_vazaoafluente'].mean()
     mean_defluence = records['val_vazaodefluente'].mean()
     volume_delta = volume_valid.iloc[-1] - volume_valid.iloc[0] if len(volume_valid) >= 2 else np.nan
-    st.markdown(
-        f'<div class="insight"><b>Leitura de outubro de 2026:</b> a afluência média no recorte foi '
-        f'{number(mean_afluence, 1)} m³/s e a defluência média, {number(mean_defluence, 1)} m³/s. '
-        f'O volume útil variou {number(volume_delta, 2)} ponto(s) percentual(is) entre o primeiro e o último '
-        'registro válido. A leitura conjunta é mais informativa do que interpretar qualquer uma dessas linhas isoladamente.</div>',
-        unsafe_allow_html=True,
-    )
-    st.caption(
-        'Afluência descreve a entrada; volume útil descreve o estoque; turbinada e vertida descrevem vias de liberação; '
-        'defluência descreve a saída total. Diferenças entre essas curvas não devem ser lidas como erro de medição.'
-    )
+    a, b, c = st.columns(3)
+    a.metric('Afluência média', f'{number(mean_afluence, 1)} m³/s')
+    b.metric('Defluência média', f'{number(mean_defluence, 1)} m³/s')
+    c.metric('Variação do volume útil', f'{number(volume_delta, 2)} p.p.')
+    st.caption('Volume útil: diferença entre o primeiro e o último registro válido.')
     with st.expander('Consultar registros diários e geração'):
         table(records.reset_index())
         st.caption('ONS · SFTMAR (hidráulica) e MGTMAR (geração). Geração média em MW para dias com 24 valores válidos.')
@@ -651,7 +619,7 @@ def operations():
         cols[0].metric('Média prevista', '192 m³/s')
         cols[1].metric('Média nos 57 registros', f'{number(mean, 2)} m³/s')
         cols[2].metric('Registrada menos prevista', f'{number(mean - 192, 2)} m³/s')
-    st.caption('Janela de 05/05 a 30/06/2025. Comparação entre médias conforme a seção 6.3.')
+    st.caption('Janela de 05/05 a 30/06/2025 · comparação entre médias de uma mesma janela.')
     st.link_button('Consultar publicação do ONS · slide 15', ONS_SALA + '#page=15')
     with st.expander('Consultar boletins e informes da ANA'):
         show_bulletins()
@@ -684,18 +652,11 @@ def hourly_view(hourly, day, avg, limit):
 def scenarios():
     st.header('Vazão liberada · da média diária ao intervalo horário')
     limit = st.number_input('Patamar de comparação da defluência horária (m³/s)', min_value=0., value=THRESHOLD, step=10., key='operational_threshold')
-    st.write(f'O diagnóstico sinaliza dias com média diária igual ou superior a {limit:g} m³/s '
-             'e ao menos uma hora abaixo desse valor entre 6 h e 18 h. '
-             'Cada dia elegível tem média oficial e os 12 registros da janela.')
+    st.caption(f'Critério: média diária ≥ {limit:g} m³/s e pelo menos uma hora abaixo desse patamar entre 6 h e 18 h. Exige 12 registros horários válidos e média diária oficial.')
     monthly_limit = st.session_state.get('monthly_threshold', 150.0)
-    st.markdown(
-        f'<div class="insight"><b>Ponte entre as escalas:</b> na página histórica, o patamar mensal atualmente '
-        f'considerado é {monthly_limit:g} m³/s de <i>vazão natural mensal</i>. Aqui, o patamar é {limit:g} m³/s de '
-        '<i>defluência horária</i>. Os controles são apresentados em conjunto porque ambos ajudam a localizar condições '
-        'de interesse, mas não são equivalentes: mudam a variável, a escala temporal e o ponto de referência.</div>',
-        unsafe_allow_html=True,
-    )
-    st.caption('A contagem descreve diferenças entre escalas temporais. A avaliação de conformidade depende da regra aplicável e de evidências consistidas no ponto de controle.')
+    with st.expander('Critérios e limites de interpretação'):
+        st.write(f'Patamar mensal: {monthly_limit:g} m³/s de vazão natural; patamar horário: {limit:g} m³/s de defluência. Variáveis, escalas e pontos de referência distintos.')
+        st.write('A avaliação de conformidade depende da regra aplicável e de evidências consistidas no ponto de controle.')
     daily, hourly = bundled_ons('diario'), bundled_ons('horario')
     months = ('2025-10', '2026-10')
     readings = {key: diagnosis_for_month(key, limit, hourly, daily) for key in months}
@@ -746,10 +707,9 @@ def scenarios():
         figure(calendar, 'coordinated_calendar', 'Mesmo mês e patamar do diagnóstico. O dia selecionado aparece em destaque.')
     with detail_col:
         hourly_view(hourly, day, selected.media_diaria, limit)
-    st.caption('Organização de visão geral e detalhe inspirada em ProWis (Souza et al., 2024): https://doi.org/10.1109/TVCG.2023.3326514. A adaptação não altera o método de cálculo.')
     export(summary, 'Baixar diagnóstico diário', f'diagnostico_{key}.csv', index=True)
     st.markdown('### Limite da evidência a jusante')
-    st.info('Os registros ONS demonstram a variação da descarga na usina. Não demonstram, isoladamente, a vazão em outro ponto do rio. A série histórica disponível da estação 41020002 termina em outubro de 2006 e não permite confirmar os episódios de outubro de 2026.')
+    st.warning('Estação 41020002: série histórica disponível até outubro de 2006. Não há evidência contemporânea suficiente para confirmar os episódios de outubro de 2026 a jusante.')
     with st.expander('Verificação complementar opcional · importar medições contemporâneas'):
         downstream_evidence(intervals, summary, limit, day, daily)
 
@@ -854,12 +814,15 @@ def about():
                 '[Métodos e testes](https://github.com/mariannabrandao-droid/uhe-tres-marias-tcc/blob/main/docs/METODOS.md) · '
                 '[Manual de adaptação](https://github.com/mariannabrandao-droid/uhe-tres-marias-tcc/blob/main/docs/ADAPTAR.md)')
     st.write('A consulta livre integra séries de estações ANA. A extensão dos demais módulos requer fontes, variáveis, regras locais e validação específicas.')
+    st.caption('Visualização coordenada de visão geral e detalhe: referência ProWis (Souza et al., 2024), https://doi.org/10.1109/TVCG.2023.3326514.')
+    with st.expander('Contexto físico e material ilustrativo da aplicação'):
+        context_figures(figure)
     with st.expander('Resultados e interpretação do caso de aplicação'):
         conclusion()
 
 
 def main():
-    configure_page('Plataforma de Análise Hidroclimática')
+    configure_page('HidroClima | Análise hidroclimática')
     page = setup()
     if page == PAGES[0]:
         cover()

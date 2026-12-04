@@ -1,4 +1,4 @@
-"""Painel Streamlit e percurso de defesa do TCC."""
+"""Interface técnico-científica de análise hidroclimática e operacional."""
 from base64 import b64encode
 
 import numpy as np
@@ -87,21 +87,24 @@ def configure_page(title):
     </style>""",unsafe_allow_html=True)
     logo = b64encode((ROOT / 'assets' / 'logo_uff.png').read_bytes()).decode('ascii')
     st.markdown(f'<div class="hero"><img src="data:image/png;base64,{logo}" width="72" alt="Universidade Federal Fluminense">'
-                '<div><h1>UHE Três Marias</h1><p>Painel hidroclimático do Rio São Francisco</p></div></div>',
+                '<div><h1>Plataforma de Análise Hidroclimática</h1><p>Integração de dados · exploração visual · recursos hídricos</p></div></div>',
                 unsafe_allow_html=True)
 
 
 
 MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez']
 PAGES = (
-    '00 · Capa e roteiro',
-    '01 · Usina, operação e vazão mínima',
-    '02 · Histórico, ZCAS e bloqueios',
-    '03 · Operação diária da usina',
-    '04 · Defluência diária e horária',
-    '05 · Síntese e rastreabilidade',
-    '06 · Conclusão',
+    'Visão geral',
+    'Área de estudo',
+    'Histórico hidroclimático',
+    'Previsões experimentais',
+    'Análise operacional',
+    'Análise temporal',
+    'Dados e exportação',
+    'Consulta livre · outras localidades',
+    'Sobre o projeto',
 )
+
 SCIENCE_TOPICS = ('Postos e estações', 'Vazões e sazonalidade', 'Clima e associações', 'Previsão mensal')
 
 
@@ -172,34 +175,18 @@ def seasonality(frame, key, chart_key):
 
 
 def select_page(page):
-    st.session_state['defense_page'] = page
+    st.session_state['analysis_page'] = page
 
 
 def setup():
-    st.sidebar.markdown('### Navegação')
-    selected = st.sidebar.radio('Páginas', PAGES, key='defense_page')
-    st.sidebar.caption(f'Base hidroclimática de referência · {ISSUE:%d/%m/%Y}')
+    st.sidebar.markdown('### Plataforma hidroclimática')
+    selected = st.sidebar.radio('Navegação', PAGES, key='analysis_page')
+    if selected == PAGES[7]:
+        st.sidebar.caption('Área configurável · estações ANA')
+    else:
+        st.sidebar.caption('Caso de aplicação · UHE Três Marias')
+        st.sidebar.caption(f'Base de referência · {ISSUE:%d/%m/%Y}')
     return selected
-
-
-def defense_navigation(page):
-    index = PAGES.index(page)
-    if index == 0:
-        return
-    previous, following = st.columns(2)
-    previous.button(f'Voltar · {PAGES[index - 1][5:]}', key='previous_page',
-                    on_click=select_page, args=(PAGES[index - 1],))
-    if index == 2:
-        current_topic = SCIENCE_TOPICS.index(st.session_state['science_topic'])
-        if current_topic < len(SCIENCE_TOPICS) - 1:
-            next_topic = SCIENCE_TOPICS[current_topic + 1]
-            following.button(f'Avançar · {next_topic}', key='next_topic',
-                             on_click=open_science_topic, args=(next_topic,))
-            return
-    if index + 1 < len(PAGES):
-        following.button(f'Avançar · {PAGES[index + 1][5:]}', key='next_page',
-                         on_click=select_page, args=(PAGES[index + 1],))
-
 
 def diagnosis_for_month(key, limit, hourly=None, daily=None):
     period = pd.Period(key, freq='M')
@@ -342,30 +329,41 @@ def bundled_ons(kind):
 
 
 def cover():
-    st.title('Desenvolvimento de uma plataforma didática para análise hidroclimática da UHE Três Marias')
-    st.write('**Marianna Brandão Ferreira** · Universidade Federal Fluminense · 2026')
-    st.write('Orientador: Prof. Dr. Márcio Cataldi')
-    st.subheader('O que a média diária revela sobre a água liberada pela usina?')
-    st.write('Da localização da bacia e da seleção dos postos à comparação das vazões diária e horária. '
-             'Os gráficos, tabelas e downloads usam as mesmas séries de referência.')
-    st.button('Iniciar apresentação', type='primary', on_click=select_page, args=(PAGES[1],))
-    for label, summary in zip(PAGES[1:], (
-        'Discussão do MPF, histórico da usina, Alto São Francisco e ponto de controle.',
-        'Postos e cobertura, histórico de vazões, clima e previsão mensal.',
-        'Entradas, liberações, armazenamento e estudo de caso do ONS.',
-        'Comparação diária e horária e consulta exploratória a jusante.',
-        'Fontes, arquivos e critérios de reprodução.',
-        'Resultados por escala e contribuição para o debate.',
-    )):
-        left, right = st.columns([1, 1.5], vertical_alignment='center')
-        left.button(label, on_click=select_page, args=(label,), width='stretch')
-        right.write(summary)
-
+    st.title('Visão geral')
+    st.write('Ambiente integrado para consulta, exploração visual e análise de dados hidroclimáticos e operacionais. '
+             'Destinado a pesquisadores, profissionais de recursos hídricos e estudantes com conhecimentos prévios na área.')
+    left, right = st.columns(2, gap='medium')
+    with left:
+        with st.container(border=True):
+            st.markdown('### Caso de aplicação · UHE Três Marias')
+            st.write('Alto São Francisco, Minas Gerais. Explore séries históricas, indicadores climáticos, previsões experimentais e registros operacionais em escalas mensal, diária e horária.')
+            st.button('Explorar Três Marias', type='primary', on_click=select_page, args=(PAGES[2],), width='stretch')
+            st.button('Consultar área e estações', on_click=select_page, args=(PAGES[1],), width='stretch')
+    with right:
+        with st.container(border=True):
+            st.markdown('### Consulta livre · estações ANA')
+            st.write('Configure outra localidade, reúna séries de chuva e vazão e investigue associações mensais com defasagem.')
+            st.button('Configurar minha área de estudo', type='primary', on_click=select_page, args=(PAGES[7],), width='stretch')
+            st.caption('Previsões, índices climáticos e diagnósticos operacionais de Três Marias não são transferidos automaticamente.')
+    st.markdown('### Acesso direto às análises')
+    modules = (
+        (PAGES[2], 'Permanência, sazonalidade, cobertura e relações entre clima, chuva e vazão.'),
+        (PAGES[3], 'Comparação retrospectiva de métodos e horizontes de previsão.'),
+        (PAGES[4], 'Afluência, defluência, volume útil, turbinamento, vertimento e geração.'),
+        (PAGES[5], 'Diagnóstico das diferenças entre registros diários e horários.'),
+        (PAGES[6], 'Fontes, inventário de estações, cobertura e arquivos.'),
+        (PAGES[8], 'Autoria, motivação, metodologia, código e documentação.'),
+    )
+    for label, summary in modules:
+        a, b = st.columns([1, 1.8], vertical_alignment='center')
+        a.button(label, key='home_' + label, on_click=select_page, args=(label,), width='stretch')
+        b.write(summary)
+    st.caption('A ferramenta oferece apoio informacional à análise; não substitui avaliação técnica, regulatória ou ambiental.')
 
 def context():
-    st.header('Usina, operação e vazão mínima')
+    st.header('Área de estudo · UHE Três Marias')
     st.markdown(
-        '<div class="sectionintro">Esta página apresenta o problema antes dos indicadores: onde Três Marias se insere, '
+        '<div class="sectionintro">Localização, contexto hidrológico e operacional do caso de aplicação: '
         'como o reservatório regula e libera água e por que a escala temporal importa na discussão sobre vazão mínima.</div>',
         unsafe_allow_html=True,
     )
@@ -377,8 +375,8 @@ def context():
           <div class="tl-item"><span class="tl-year">1962</span><b>Entrada em operação</b><small>Três Marias passa a exercer funções de geração, regularização e controle de cheias no Alto São Francisco.</small></div>
           <div class="tl-item"><span class="tl-year">2017</span><b>Regra operativa da ANA</b><small>A Resolução ANA nº 2.081/2017 consolida condições de operação e identifica a estação 41020002 como referência de controle a jusante.</small></div>
           <div class="tl-item"><span class="tl-year">2025</span><b>Condição hidrológica e previsão</b><small>Documentos do ONS permitem confrontar previsões divulgadas com registros posteriores e contextualizar a operação do reservatório.</small></div>
-          <div class="tl-item"><span class="tl-year">2026</span><b>Discussão sobre 300 m³/s</b><small>O MPF divulga pedido de 300 m³/s constantes entre 6 h e 18 h, adotado no TCC como cenário analítico de comparação horária.</small></div>
-          <div class="tl-item"><span class="tl-year">TCC</span><b>Pergunta operacional</b><small>Uma média diária pode ocultar horas de menor liberação? O painel integra escalas e fontes para localizar e conferir esses episódios.</small></div>
+          <div class="tl-item"><span class="tl-year">2026</span><b>Discussão sobre 300 m³/s</b><small>O MPF divulga pedido de 300 m³/s constantes entre 6 h e 18 h, adotado como cenário analítico de comparação horária.</small></div>
+          <div class="tl-item"><span class="tl-year">Análise</span><b>Questão operacional</b><small>Uma média diária pode ocultar horas de menor liberação? O painel integra escalas e fontes para localizar e conferir esses episódios.</small></div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -393,17 +391,17 @@ def context():
 
     context_figures(figure)
 
-    st.markdown('### Por que isso justifica a plataforma')
+    st.markdown('### Dimensões da análise')
     c1, c2, c3 = st.columns(3)
     c1.markdown('<div class="focuscard"><b>Disponibilidade</b><br><span>Quanto de água o sistema recebe e como o histórico se distribui ao longo dos meses.</span></div>', unsafe_allow_html=True)
     c2.markdown('<div class="focuscard"><b>Operação</b><br><span>Como afluência, armazenamento, turbinamento, vertimento e defluência evoluem no tempo.</span></div>', unsafe_allow_html=True)
     c3.markdown('<div class="focuscard"><b>Escala temporal</b><br><span>Como médias mensais ou diárias podem suavizar variações importantes em janelas menores.</span></div>', unsafe_allow_html=True)
 
-    st.markdown('### Objetivo aplicado nesta usina')
+    st.markdown('### Escopo e limites da análise')
     st.write(
         'A plataforma não define uma nova vazão mínima operativa. Ela organiza evidências para que o usuário possa partir do histórico, '
         'identificar períodos de menor disponibilidade, acompanhar a operação e, quando necessário, descer da média diária para os registros '
-        'horários. Esse percurso traduz o objetivo geral e a justificativa do TCC para uma sequência visual de análise.'
+        'horários. A avaliação de conformidade requer dados e critérios específicos do ponto de controle.'
     )
     st.markdown(f'[Comunicado do MPF]({MPF_ACAO}) · [Resolução ANA nº 2.081/2017]({ANA_REGRA})')
 
@@ -412,11 +410,14 @@ def open_science_topic(topic):
     st.session_state['science_topic'] = topic
 
 
-def science(frame, sar, defense=True):
-    st.header('Dos postos ao histórico hidroclimático')
+def science(frame, sar, defense=False, forecast_only=False):
     structure = SCIENCE_TOPICS
-    topic = st.radio('Etapas da página 02' if defense else 'Temas do histórico',
-                     structure, horizontal=True, key='science_topic')
+    if forecast_only:
+        st.header('Previsões experimentais · Três Marias')
+        topic = structure[3]
+    else:
+        st.header('Histórico hidroclimático · Três Marias')
+        topic = st.radio('Temas do histórico', structure[:3], horizontal=True, key='history_topic')
     if topic == structure[0]:
         st.write('As séries foram selecionadas pela posição, pela variável medida, pela cobertura e '
                  'pela sobreposição temporal. Barramento e Porto Mesquita contextualizam a chuva histórica. '
@@ -522,7 +523,7 @@ def science(frame, sar, defense=True):
             climate_history(figure, climate)
         climate_references(figure)
     else:
-        st.caption('Experimento acadêmico desenvolvido pela autora. As previsões oficiais do ONS têm fonte e protocolo próprios.')
+        st.caption('Experimento retrospectivo desenvolvido pela autora; não constitui previsão operacional oficial. As previsões do ONS têm fonte e protocolo próprios.')
         st.write('A climatologia apresentou o menor erro médio global em M+1 e M+2. '
                  'Nos quatro meses abaixo de 150 m³/s, a persistência teve o menor erro em M+1.')
         st.write('M+1 estima o primeiro mês após a origem. Em M+2, a estimativa tem dois meses de antecedência.')
@@ -598,9 +599,10 @@ def science(frame, sar, defense=True):
 
 
 def operations():
-    st.header('Operação diária da usina')
+    st.header('Análise operacional · Três Marias')
     st.write('A afluência descreve o que chega ao reservatório. A defluência descreve o que é liberado. '
              'As vazões turbinada e vertida mostram como se deu a liberação.')
+    st.caption('Geração, turbinamento e vertimento são variáveis complementares da análise da operação hídrica. O objetivo não é otimizar a produção de energia.')
     daily = bundled_ons('diario')
     start, end = pd.Timestamp('2026-10-01'), pd.Timestamp('2026-10-31')
     records = ons.slice_days(daily, start, end).set_index(ons.STAMP)
@@ -657,7 +659,7 @@ def operations():
         st.markdown(' · '.join(f'[{label}]({ons.SOURCES[key]})' for key, label in (
             ('diario', 'Hidráulica diária'), ('horario', 'Hidráulica horária'), ('geracao', 'Geração horária'),
         )))
-        st.caption('A consulta às fontes é complementar. Os gráficos e as tabelas do percurso usam os recortes arquivados do TCC.')
+        st.caption('A consulta às fontes é complementar. Os gráficos e tabelas usam recortes arquivados de referência.')
 
 
 def hourly_view(hourly, day, avg, limit):
@@ -790,7 +792,7 @@ def synthesis():
 
 
 def conclusion():
-    st.header('Conclusão · o que o painel acrescenta à discussão de Três Marias')
+    st.header('Resultados de referência · Três Marias')
     st.write(
         'A principal contribuição não é propor um novo valor de vazão mínima, mas mostrar como a discussão muda quando '
         'as evidências são organizadas por variável, fonte e escala temporal. Em Três Marias, disponibilidade hídrica, '
@@ -807,7 +809,7 @@ def conclusion():
         ('A jusante', 'A estação 41020002 representa uma verificação distinta da descarga na usina; confirmar efeitos no rio requer série compatível e consideração do tempo de propagação.'),
     ], columns=['Dimensão', 'Contribuição para o problema']))
 
-    st.markdown('### Contribuição aplicada')
+    st.markdown('### Interpretação integrada')
     st.markdown(
         '<div class="insight"><b>Do agregado ao episódio:</b> o usuário pode começar pela disponibilidade mensal, '
         'passar pela operação diária, localizar um dia crítico, abrir os registros horários e então verificar quais '
@@ -828,8 +830,36 @@ def conclusion():
 
 
 
+def about():
+    st.header('Sobre o projeto')
+    st.markdown('**Desenvolvimento de uma Plataforma Interativa para Análise Hidroclimática: O Caso da UHE Três Marias**')
+    st.write('Autoria: Marianna Brandão Ferreira · Universidade Federal Fluminense · 2026')
+    st.write('Orientação: Prof. Dr. Márcio Cataldi')
+    st.markdown('### Motivação e finalidade')
+    st.write('A dispersão de dados hidroclimáticos e operacionais em fontes, formatos e escalas distintos dificulta sua análise conjunta. '
+             'A plataforma integra procedimentos de consulta, tratamento e exploração visual, com Três Marias como aplicação de referência.')
+    st.write('O público principal é técnico-científico: profissionais, pesquisadores e equipes institucionais de recursos hídricos e meio ambiente. '
+             'Estudantes com conhecimentos prévios podem utilizá-la como recurso complementar. Não é um ambiente de ensino formal nem um sistema de decisão automatizada.')
+    st.markdown('### Arquitetura e escolhas tecnológicas')
+    table(pd.DataFrame([
+        ('Python', 'Integração de fontes e implementação dos procedimentos analíticos.'),
+        ('Pandas e NumPy', 'Padronização, agregação temporal e tratamento de séries.'),
+        ('Streamlit', 'Interface web conectada diretamente ao processamento em Python.'),
+        ('Plotly', 'Gráficos exploráveis, seleção de séries e inspeção de eventos.'),
+        ('GitHub', 'Versionamento, código aberto, documentação e adaptação.'),
+        ('Streamlit Community Cloud', 'Acesso à aplicação de referência pelo navegador.'),
+    ], columns=['Tecnologia', 'Função na plataforma']))
+    st.markdown('### Código, métodos e reutilização')
+    st.markdown('[Repositório e documentação](https://github.com/mariannabrandao-droid/uhe-tres-marias-tcc) · '
+                '[Métodos e testes](https://github.com/mariannabrandao-droid/uhe-tres-marias-tcc/blob/main/docs/METODOS.md) · '
+                '[Manual de adaptação](https://github.com/mariannabrandao-droid/uhe-tres-marias-tcc/blob/main/docs/ADAPTAR.md)')
+    st.write('A consulta livre integra séries de estações ANA. A extensão dos demais módulos requer fontes, variáveis, regras locais e validação específicas.')
+    with st.expander('Resultados e interpretação do caso de aplicação'):
+        conclusion()
+
+
 def main():
-    configure_page('Três Marias | Defesa do TCC')
+    configure_page('Plataforma de Análise Hidroclimática')
     page = setup()
     if page == PAGES[0]:
         cover()
@@ -839,16 +869,20 @@ def main():
         frame, sar = load_history()
         science(frame, sar)
     elif page == PAGES[3]:
-        operations()
+        frame, sar = load_history()
+        science(frame, sar, forecast_only=True)
     elif page == PAGES[4]:
-        scenarios()
+        operations()
     elif page == PAGES[5]:
+        scenarios()
+    elif page == PAGES[6]:
         synthesis()
-    else:
-        conclusion()
-    defense_navigation(page)
+    elif page == PAGES[7]:
+        from app_publica import main as free_main
+        free_main(embedded=True)
+    elif page == PAGES[8]:
+        about()
     st.caption('Marianna Brandão Ferreira · Universidade Federal Fluminense')
-
 
 if __name__ == '__main__':
     main()

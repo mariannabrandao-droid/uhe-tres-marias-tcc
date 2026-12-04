@@ -1,5 +1,7 @@
-"""Ponto de entrada do painel publicado e do percurso guiado."""
+"""Ponto de entrada da plataforma hidroclimática publicada."""
+import streamlit as st
 from painel import main
 
 if __name__ == '__main__':
     main()
+    st.sidebar.caption('Revisão pós-banca · 04/12/2026')

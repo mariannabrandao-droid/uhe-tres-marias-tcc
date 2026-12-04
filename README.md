@@ -8,6 +8,13 @@ A consulta livre está disponível no menu **Consulta livre · outras localidade
 
 A consulta livre não transfere automaticamente os índices climáticos, os modelos experimentais ou os diagnósticos operacionais de Três Marias. A adaptação dessas rotinas exige dados e validação próprios.
 
+## Histórico de versões e material da defesa
+
+- **Versão apresentada à banca — 03/12/2026:** [código e arquivos da defesa](https://github.com/mariannabrandao-droid/uhe-tres-marias-tcc/tree/1fa50adef8fd94aed79cf5ab9d5d0ad3ab613964). O registro preserva a estrutura de apresentação, os dados e os procedimentos existentes antes da revisão pós-banca. Também está disponível na branch [backup-defesa-2026-12-03](https://github.com/mariannabrandao-droid/uhe-tres-marias-tcc/tree/backup-defesa-2026-12-03).
+- **Revisão pós-banca — a partir de 04/12/2026:** branch `main`, destinada à evolução da plataforma como ferramenta técnico-científica independente do roteiro de defesa. A publicação e os testes de execução devem ser conferidos no Streamlit.
+
+Para reproduzir a versão histórica, utilize o código e as instruções disponíveis no respectivo commit, sem substituir os arquivos da versão atual.
+
 ## Começar
 
 | Quero | Onde começar |

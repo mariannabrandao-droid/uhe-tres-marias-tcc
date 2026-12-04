@@ -45,14 +45,19 @@ def correlations(collection):
     st.caption('Mínimo exploratório de 12 pares; sazonalidade e autocorrelação podem influenciar r. Não constitui teste de significância.')
     download(table,'Baixar correlações','correlacoes.csv')
 
-def main():
-    configure_page('Consulta hidroclimática | ANA')
+def main(embedded=False):
+    if not embedded:
+        configure_page('Consulta hidroclimática | ANA')
+    st.title('Consulta livre de estações ANA')
+    st.caption('Área de estudo configurável · análise de séries diárias e associações mensais')
     collection=st.session_state.setdefault('study_series',{})
-    page=st.sidebar.radio('Etapas da análise',['Configuração da área','Histórico e disponibilidade','Correlações hidroclimáticas','Limites e extensões','Síntese e exportação'])
+    page=st.sidebar.radio('Consulta livre',['Configuração da área','Histórico e disponibilidade','Correlações hidroclimáticas','Limites e extensões','Síntese e exportação'],key='free_analysis_page')
     st.sidebar.caption(f'{len(collection)} séries armazenadas nesta sessão')
     if page=='Configuração da área':
         st.header('Configuração da área de estudo')
         st.info('Consulte uma estação de vazão e uma ou mais de chuva. Repita a busca para adicionar séries sem perder as anteriores. Confira bacia e estado: nomes podem se repetir.')
+        with st.expander('Escopo e requisitos da consulta'):
+            st.write('Para usuários com conhecimentos de hidrologia ou gestão de recursos hídricos. A consulta permite explorar chuva e vazão de estações ANA; não reproduz automaticamente as previsões, índices climáticos e diagnósticos operacionais do caso Três Marias.')
         explorer()
     elif page=='Histórico e disponibilidade':
         if not collection:
@@ -83,7 +88,8 @@ def main():
                 st.rerun()
         else:
             st.info('Nenhuma série consultada.')
-    st.caption('Marianna Brandão Ferreira · Universidade Federal Fluminense')
+    if not embedded:
+        st.caption('Marianna Brandão Ferreira · Universidade Federal Fluminense')
 
 if __name__=='__main__':
     main()

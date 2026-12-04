@@ -1,10 +1,12 @@
-# Painel hidroclimático da UHE Três Marias
+# Plataforma de Análise Hidroclimática · caso UHE Três Marias
 
-Consulte disponibilidade hídrica mensal, associações chuva–vazão, previsões retrospectivas e registros de operação. O exemplo integra dados ANA, ONS e acervo climático para localizar episódios de baixa liberação e recuperar os registros usados na análise.
+Ferramenta interativa destinada a pesquisadores, profissionais e estudantes com conhecimentos prévios em recursos hídricos. Três Marias é o caso de aplicação, não uma restrição da arquitetura. Consulte disponibilidade hídrica mensal, associações chuva–vazão, previsões retrospectivas e registros de operação. O exemplo integra dados ANA, ONS e acervo climático para localizar episódios de baixa liberação e recuperar os registros usados na análise.
 
-A consulta livre (`app_publica.py`) abre em **Configuração da área**, onde é possível pesquisar estações de chuva ou vazão da ANA, reunir séries e calcular correlações mensais com defasagem. Para telas menores, utilize `app_publica_responsiva.py` e consulte [Compatibilidade](Painel_Tres_Marias/COMPATIBILIDADE.md). [Como pesquisar estações e séries](docs/CONSULTA_ANA.md)
+A consulta livre está disponível no menu **Consulta livre · outras localidades** do painel publicado e também pode ser executada separadamente (`Painel_Tres_Marias/app_publica.py`). Abre em **Configuração da área**, onde é possível pesquisar estações de chuva ou vazão da ANA, reunir séries e calcular correlações mensais com defasagem. Para telas menores, utilize `app_publica_responsiva.py` e consulte [Compatibilidade](Painel_Tres_Marias/COMPATIBILIDADE.md). [Como pesquisar estações e séries](docs/CONSULTA_ANA.md)
 
 [Abrir painel publicado](https://uhe-tres-marias-tcc-otuk87syyzpg5dh82bdq6f.streamlit.app/)
+
+A consulta livre não transfere automaticamente os índices climáticos, os modelos experimentais ou os diagnósticos operacionais de Três Marias. A adaptação dessas rotinas exige dados e validação próprios.
 
 ## Começar
 
@@ -21,7 +23,7 @@ O script [`coletar_ana.py`](coletar_ana.py), descrito na metodologia, consulta o
 
 ## Estrutura
 
-- [`Painel_Tres_Marias/app.py`](Painel_Tres_Marias/app.py) abre o percurso guiado no endereço publicado.
+- [`Painel_Tres_Marias/app.py`](Painel_Tres_Marias/app.py) abre a interface de análise no endereço publicado, incluindo a consulta livre.
 - [`Painel_Tres_Marias/app_publica.py`](Painel_Tres_Marias/app_publica.py) abre a consulta livre.
 - [`Painel_Tres_Marias/painel.py`](Painel_Tres_Marias/painel.py) e [`visualizacoes.py`](Painel_Tres_Marias/visualizacoes.py) compõem as telas. As rotinas de cálculo e leitura ficam nos módulos ao lado.
 - [`Painel_Tres_Marias/dados_painel.zip`](Painel_Tres_Marias/dados_painel.zip) contém o acervo de exemplo, os recursos das telas e os resultados reproduzíveis do experimento mensal.

@@ -4,4 +4,4 @@ from painel import main
 
 if __name__ == '__main__':
     main()
-    st.sidebar.caption('Revisão pós-banca · 04/12/2026')
+    st.sidebar.caption('Revisão pós-banca · interface técnica · 04/12/2026')

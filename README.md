@@ -39,5 +39,14 @@ O script [`coletar_ana.py`](coletar_ana.py), descrito na metodologia, consulta o
 - [`Painel_Tres_Marias/painel.py`](Painel_Tres_Marias/painel.py) e [`visualizacoes.py`](Painel_Tres_Marias/visualizacoes.py) compõem as telas. As rotinas de cálculo e leitura ficam nos módulos ao lado.
 - [`Painel_Tres_Marias/dados_painel.zip`](Painel_Tres_Marias/dados_painel.zip) contém o acervo de exemplo, os recursos das telas e os resultados reproduzíveis do experimento mensal.
 - [`docs/`](docs/) reúne os manuais de execução, publicação, adaptação e métodos.
+- Dentro de `dados_painel.zip`, a pasta `ANA_Etapa02/` contém as rotinas de tratamento citadas no TCC (`selecionar_limpar.py` e `integrar_clima.py`), as entradas e os resultados intermediários (inventário, qualidade e cobertura, histórico de limpeza e manifesto de integridade). A pasta `previsao_mensal/` contém as rotinas do experimento de previsão (`previsao.py`, `modelagem_temporal.py`, `calibracao_final.py`) e os resultados reproduzíveis (`backtest.csv`, `metricas.csv`, `projecoes.csv`).
+
+## Como citar
+
+FERREIRA, Marianna Brandão. **Desenvolvimento de uma plataforma interativa para análise hidroclimática**. Trabalho de Conclusão de Curso (Graduação em Engenharia de Recursos Hídricos e do Meio Ambiente) – Universidade Federal Fluminense, Niterói, 2026. Orientador: Prof. Dr. Márcio Cataldi.
+
+## Licença
+
+O código está disponível sob a [licença MIT](LICENSE). Os dados de terceiros incluídos no pacote de exemplo (ANA, ONS, NOAA e acervo climático) seguem as condições de uso das respectivas fontes.
 
 Desenvolvido por Marianna Brandão Ferreira, Universidade Federal Fluminense.

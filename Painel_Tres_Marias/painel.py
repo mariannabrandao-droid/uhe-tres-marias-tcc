@@ -792,7 +792,7 @@ def conclusion():
 
 def about():
     st.header('Sobre o projeto')
-    st.markdown('**Desenvolvimento de uma Plataforma Interativa para Análise Hidroclimática: O Caso da UHE Três Marias**')
+    st.markdown('**Desenvolvimento de uma Plataforma Interativa para Análise Hidroclimática**')
     st.write('Autoria: Marianna Brandão Ferreira · Universidade Federal Fluminense · 2026')
     st.write('Orientação: Prof. Dr. Márcio Cataldi')
     st.markdown('### Motivação e finalidade')
